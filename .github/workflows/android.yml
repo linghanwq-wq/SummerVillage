@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -17,32 +16,23 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup Godot Android environment
+      - name: Setup Godot
         run: |
-          mkdir -p "$HOME/.local/share/godot/export_templates"
-          mkdir -p "$HOME/.config/godot"
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
 
-          cp -a /root/.local/share/godot/export_templates/4.4.1.stable "$HOME/.local/share/godot/export_templates/"
+          mv /root/.config/godot ~/.config/godot
 
-          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
-          [gd_resource type="EditorSettings" format=3]
+          mv /root/.local/share/godot/export_templates/4.4.1.stable ~/.local/share/godot/export_templates/4.4.1.stable
 
-          [resource]
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          export/android/debug_keystore = "/root/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          export/android/force_system_user = false
-          export/android/timestamping_authority_url = ""
-          export/android/shutdown_adb_on_exit = true
-          EOF
+          echo "Checking Godot settings..."
+          cat ~/.config/godot/editor_settings-4.4.tres
 
-          echo "Checking Android templates..."
-          ls -la "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          echo "Checking Java..."
-          java -version
+          echo "Checking export templates..."
+          ls -la ~/.local/share/godot/export_templates/4.4.1.stable/
+
           echo "Checking Android SDK..."
+          java -version
           ls -la /usr/lib/android-sdk
 
       - name: Export Android APK
