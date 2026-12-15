@@ -1,0 +1,27 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/SummerVillage-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SummerVillage-Android-APK
+          path: build/SummerVillage-debug.apk
+          if-no-files-found: error
