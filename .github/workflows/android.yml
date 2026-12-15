@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HOME: /root
     container:
       image: barichello/godot-ci:4.4.1
     steps:
