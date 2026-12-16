@@ -432,7 +432,7 @@ func _start_evening_date() -> void:
     affection += 3
     _refresh_world()
     _update_interaction_ui()
-    dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "\n\n" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "\n\n" + "莉奈：我已经成年，也认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
+    dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "\n\n" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "\n\n" + "莉奈：我今年22岁，已经认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
     _save_progress()
 func _choose_love() -> void:
     date_choice_pending = false
