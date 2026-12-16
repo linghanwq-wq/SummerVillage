@@ -48,7 +48,7 @@ var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
 var ambient_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
-var player_outfit := 0
+var heroine_outfit := 0
 var outfit_button: Button
 
 class GirlArt extends Node2D:
@@ -261,7 +261,7 @@ func _build_ui() -> void:
     add_child(choice_wait_button)
 
     outfit_button = Button.new()
-    outfit_button.text = "更换服装"
+    outfit_button.text = "莉奈换装"
     outfit_button.position = Vector2(205, 475)
     outfit_button.size = Vector2(170, 54)
     outfit_button.add_theme_font_size_override("font_size", 19)
@@ -303,7 +303,7 @@ func _is_touch_over_ui(point: Vector2) -> bool:
 
 func _make_character_sprite(x: float, atlas_row: int, outfit_index: int = 0) -> AnimatedSprite2D:
     var is_player := atlas_row == 0
-    var atlas_texture: Texture2D = load("res://art/characters/male_outfits.svg") if is_player else load("res://art/characters/girls_sheet.svg")
+    var atlas_texture: Texture2D = load("res://art/characters/male_outfits.svg") if is_player else load("res://art/characters/heroine_outfits.svg")
     var sprite_frames := SpriteFrames.new()
     sprite_frames.add_animation("idle")
     sprite_frames.set_animation_speed("idle", 4.0)
@@ -313,8 +313,8 @@ func _make_character_sprite(x: float, atlas_row: int, outfit_index: int = 0) -> 
     for frame_index in range(4):
         var frame := AtlasTexture.new()
         frame.atlas = atlas_texture
-        var atlas_column := outfit_index if is_player else frame_index
-        frame.region = Rect2(atlas_column * 256, 0 if is_player else atlas_row * 512, 256, 512)
+        var atlas_column := 0 if is_player else outfit_index
+        frame.region = Rect2(atlas_column * 256, 0, 256, 512)
         sprite_frames.add_frame("walk", frame)
         if frame_index == 0:
             sprite_frames.add_frame("idle", frame)
@@ -369,8 +369,8 @@ func _refresh_world() -> void:
         shell.color = Color("#f6d7bd")
         world_layer.add_child(shell)
 
-    npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1)
-    player_art = _make_character_sprite(player_position.x, 0, player_outfit)
+    npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1, heroine_outfit)
+    player_art = _make_character_sprite(player_position.x, 0)
     _update_player_visual()
     if is_evening:
         var evening := ColorRect.new()
@@ -380,13 +380,12 @@ func _refresh_world() -> void:
         evening.mouse_filter = Control.MOUSE_FILTER_IGNORE
         world_layer.add_child(evening)
 func _cycle_outfit() -> void:
-    player_outfit = (player_outfit + 1) % 4
-    if is_instance_valid(player_art):
-        player_art.queue_free()
-    player_art = _make_character_sprite(player_position.x, 0, player_outfit)
-    _update_player_visual()
-    var outfit_names := ["白衬衫·长裤", "浅蓝衬衫·短裤", "深色连帽外套", "海岛花衬衫"]
-    dialogue_label.text = "已换上：" + outfit_names[player_outfit]
+    heroine_outfit = (heroine_outfit + 1) % 4
+    if is_instance_valid(npc_art):
+        npc_art.queue_free()
+    npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1, heroine_outfit)
+    var outfit_names := ["清新蓝白连衣裙", "樱花粉裙装", "优雅深蓝制服", "海岛薄荷夏装"]
+    dialogue_label.text = "莉奈换上了：" + outfit_names[heroine_outfit]
     _save_progress()
 
 func _update_player_visual() -> void:
@@ -542,7 +541,7 @@ func _transition_to_area(next_area: int, entered_from: String) -> void:
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
-    cfg.set_value("game","player_outfit",player_outfit)
+    cfg.set_value("game","heroine_outfit",heroine_outfit)
     cfg.set_value("game","area",current_area)
     cfg.set_value("game","player_x",player_position.x)
     cfg.set_value("game","affection",affection)
@@ -558,7 +557,7 @@ func _save_progress() -> void:
 func _load_progress() -> void:
     var cfg := ConfigFile.new()
     if cfg.load("user://summer_village_save.cfg") == OK:
-        player_outfit = clampi(int(cfg.get_value("game","player_outfit",0)),0,3)
+        heroine_outfit = clampi(int(cfg.get_value("game","heroine_outfit",0)),0,3)
         current_area = clampi(int(cfg.get_value("game","area",0)),0,AREA_NAMES.size()-1)
         player_position.x = clampf(float(cfg.get_value("game","player_x",270)),0,WORLD_WIDTH)
         affection = int(cfg.get_value("game","affection",0))
