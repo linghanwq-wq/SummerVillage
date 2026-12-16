@@ -37,6 +37,8 @@ var shells := 0
 var quest_step := 0
 var collected_shells: Array[String] = []
 var quest_label: Label
+var date_button: Button
+var is_evening := false
 var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
 var ambient_player: AudioStreamPlayer
@@ -218,6 +220,14 @@ func _build_ui() -> void:
     talk_button.pressed.connect(_talk_to_npc)
     add_child(talk_button)
 
+    date_button = Button.new()
+    date_button.text = "和莉奈看日落"
+    date_button.position = Vector2(1010, 475)
+    date_button.size = Vector2(225, 54)
+    date_button.add_theme_font_size_override("font_size", 18)
+    date_button.pressed.connect(_start_evening_date)
+    add_child(date_button)
+
     action_button = Button.new()
     action_button.text = "拾取贝壳"
     action_button.position = Vector2(22, 475)
@@ -232,7 +242,7 @@ func _build_ui() -> void:
     save_button.size = Vector2(145, 42)
     save_button.pressed.connect(_save_progress)
     add_child(save_button)
-    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, save_button, status]
+    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, date_button, save_button, status]
 
 func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -320,6 +330,13 @@ func _refresh_world() -> void:
     npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1)
     player_art = _make_character_sprite(player_position.x, 0)
     _update_player_visual()
+    if is_evening:
+        var evening := ColorRect.new()
+        evening.name = "EveningColorGrade"
+        evening.color = Color(0.10, 0.16, 0.32, 0.38)
+        evening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        evening.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        world_layer.add_child(evening)
 func _update_player_visual() -> void:
     if is_instance_valid(player_art):
         player_art.position = Vector2(player_position.x, FLOOR_Y - 256.0 * 0.52)
@@ -335,6 +352,7 @@ func _update_interaction_ui() -> void:
     talk_button.visible = nearby
     hint_label.text = "靠近莉奈才能交谈" if not nearby else "莉奈正在等你"
     action_button.visible = _nearest_shell_id() != ""
+    date_button.visible = current_area == 2 and quest_step >= 2 and _distance_to_npc() <= INTERACTION_DISTANCE
     if quest_step == 0:
         quest_label.text = "任务：收集海边贝壳（%d/3）" % mini(shells, 3)
     elif quest_step == 1:
@@ -370,6 +388,16 @@ func _talk_to_npc() -> void:
     _update_interaction_ui()
     _save_progress()
 
+func _start_evening_date() -> void:
+    if current_area != 2 or quest_step < 2 or _distance_to_npc() > INTERACTION_DISTANCE:
+        dialogue_label.text = "先完成和莉奈的约定，再一起去看日落吧。"
+        return
+    is_evening = true
+    affection += 3
+    _refresh_world()
+    _update_interaction_ui()
+    dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "\n\n" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "\n\n" + "莉奈：我已经成年，也认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
+    _save_progress()
 func _nearest_shell_id() -> String:
     var best_id := ""
     var best_distance := 80.0
@@ -439,6 +467,7 @@ func _save_progress() -> void:
     cfg.set_value("game","shells",shells)
     cfg.set_value("game","dialogue_index",dialogue_index)
     cfg.set_value("game","quest_step",quest_step)
+    cfg.set_value("game","is_evening",is_evening)
     cfg.set_value("game","collected_shells",collected_shells)
     cfg.save("user://summer_village_save.cfg")
     dialogue_label.text += "\n（进度已保存）"
@@ -452,6 +481,7 @@ func _load_progress() -> void:
         shells = int(cfg.get_value("game","shells",0))
         dialogue_index = int(cfg.get_value("game","dialogue_index",0))
         quest_step = int(cfg.get_value("game","quest_step",0))
+        is_evening = bool(cfg.get_value("game","is_evening",false))
         collected_shells.clear()
         for shell_id in cfg.get_value("game","collected_shells",[]):
             collected_shells.append(str(shell_id))
