@@ -38,6 +38,7 @@ var interaction_hint: Label
 var talk_button: Button
 var transition_lock := false
 var facing_right := true
+var ui_blockers: Array[Control] = []
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -48,14 +49,14 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            if talk_button.visible and talk_button.get_global_rect().has_point(event.position):
+            if _is_touch_over_ui(event.position):
                 return
             active_touch_sides[event.index] = event.position.x >= get_viewport_rect().size.x * 0.5
         else:
             active_touch_sides.erase(event.index)
     elif event is InputEventScreenDrag:
         if active_touch_sides.has(event.index):
-            if talk_button.visible and talk_button.get_global_rect().has_point(event.position):
+            if _is_touch_over_ui(event.position):
                 active_touch_sides.erase(event.index)
             else:
                 active_touch_sides[event.index] = event.position.x >= get_viewport_rect().size.x * 0.5
@@ -98,6 +99,7 @@ func _build_ui() -> void:
     top_panel.position = Vector2(24, 18)
     top_panel.size = Vector2(1232, 66)
     add_child(top_panel)
+    ui_blockers.append(top_panel)
 
     area_label = Label.new()
     area_label.position = Vector2(48, 26)
@@ -105,12 +107,14 @@ func _build_ui() -> void:
     area_label.add_theme_font_size_override("font_size", 30)
     area_label.add_theme_color_override("font_color", Color.WHITE)
     add_child(area_label)
+    ui_blockers.append(area_label)
 
     var dialogue_panel := ColorRect.new()
     dialogue_panel.color = Color(1, 1, 1, 0.9)
     dialogue_panel.position = Vector2(24, 548)
     dialogue_panel.size = Vector2(900, 148)
     add_child(dialogue_panel)
+    ui_blockers.append(dialogue_panel)
 
     dialogue_label = Label.new()
     dialogue_label.position = Vector2(44, 565)
@@ -120,6 +124,7 @@ func _build_ui() -> void:
     dialogue_label.add_theme_color_override("font_color", Color("#18252b"))
     dialogue_label.text = "欢迎来到夏日乡间物语。按住屏幕左半边或右半边移动。走到地图边缘会自动进入相邻区域。"
     add_child(dialogue_label)
+    ui_blockers.append(dialogue_label)
 
     interaction_hint = Label.new()
     interaction_hint.position = Vector2(930, 520)
@@ -128,6 +133,7 @@ func _build_ui() -> void:
     interaction_hint.add_theme_font_size_override("font_size", 20)
     interaction_hint.add_theme_color_override("font_color", Color("#20302a"))
     add_child(interaction_hint)
+    ui_blockers.append(interaction_hint)
 
     talk_button = Button.new()
     talk_button.text = "与莉奈交谈"
@@ -136,6 +142,13 @@ func _build_ui() -> void:
     talk_button.add_theme_font_size_override("font_size", 23)
     talk_button.pressed.connect(_talk_to_npc)
     add_child(talk_button)
+    ui_blockers.append(talk_button)
+
+func _is_touch_over_ui(point: Vector2) -> bool:
+    for control in ui_blockers:
+        if is_instance_valid(control) and control.visible and control.get_global_rect().has_point(point):
+            return true
+    return false
 
 func _refresh_world() -> void:
     area_label.text = "☀ " + AREA_NAMES[current_area]
