@@ -39,6 +39,7 @@ var collected_shells: Array[String] = []
 var quest_label: Label
 var date_button: Button
 var is_evening := false
+var portrait_rect: TextureRect
 var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
 var ambient_player: AudioStreamPlayer
@@ -162,6 +163,16 @@ func _build_ui() -> void:
     world_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(world_layer)
 
+    portrait_rect = TextureRect.new()
+    portrait_rect.name = "RinaDialoguePortrait"
+    portrait_rect.texture = load("res://art/characters/rina_portrait.svg")
+    portrait_rect.position = Vector2(1000, 220)
+    portrait_rect.size = Vector2(245, 320)
+    portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    portrait_rect.visible = false
+    add_child(portrait_rect)
     var top := Panel.new()
     top.position = Vector2(22, 16)
     top.size = Vector2(1236, 62)
@@ -349,6 +360,7 @@ func _update_interaction_ui() -> void:
     if not is_instance_valid(talk_button):
         return
     var nearby := _distance_to_npc() <= INTERACTION_DISTANCE
+    portrait_rect.visible = _distance_to_npc() <= INTERACTION_DISTANCE + 70.0
     talk_button.visible = nearby
     hint_label.text = "靠近莉奈才能交谈" if not nearby else "莉奈正在等你"
     action_button.visible = _nearest_shell_id() != ""
