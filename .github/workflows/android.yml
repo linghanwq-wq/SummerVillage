@@ -12,7 +12,6 @@ jobs:
       image: barichello/godot-ci:4.4.1
 
     env:
-      HOME: /root
       ANDROID_HOME: /usr/lib/android-sdk
       ANDROID_SDK_ROOT: /usr/lib/android-sdk
 
@@ -22,17 +21,29 @@ jobs:
         with:
           lfs: true
 
-      - name: Check Android environment
+      - name: Setup Godot Android environment
         run: |
-          echo "Checking Godot templates"
-          ls -la /root/.local/share/godot/export_templates/4.4.1.stable/
+          set -eux
+          echo "HOME=$HOME"
+
+          mkdir -p "$HOME/.config"
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+
+          cp -a /root/.config/godot "$HOME/.config/"
+          cp -a /root/.local/share/godot/export_templates/4.4.1.stable "$HOME/.local/share/godot/export_templates/"
+
+          echo "Checking export templates"
+          ls -la "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+
+          echo "Checking Android SDK"
+          ls -la /usr/lib/android-sdk/build-tools/33.0.2
+
           echo "Checking Java"
           java -version
-          echo "Checking Android SDK"
-          ls -la /usr/lib/android-sdk/
 
       - name: Export Android APK
         run: |
+          set -eux
           mkdir -p build
           godot --headless --verbose --path . --export-debug "Android" build/SummerVillage-debug.apk
 
