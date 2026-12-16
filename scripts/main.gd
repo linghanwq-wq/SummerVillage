@@ -6,6 +6,7 @@ const FLOOR_Y := 535.0
 const PLAYER_SPEED := 310.0
 const INTERACTION_DISTANCE := 150.0
 const EDGE_MARGIN := 28.0
+const SHELL_POSITIONS := [[Vector2(390, FLOOR_Y-12), Vector2(720, FLOOR_Y-12)], [], [Vector2(250, FLOOR_Y-12), Vector2(560, FLOOR_Y-12), Vector2(1050, FLOOR_Y-12)]]
 const AREA_NAMES := ["夏日村庄", "林间小路", "海边栈道"]
 const NPC_POSITIONS := [Vector2(900, FLOOR_Y), Vector2(620, FLOOR_Y), Vector2(860, FLOOR_Y)]
 const AREA_COLORS := [Color("#9bc9e8"), Color("#9bbba8"), Color("#80c5d6")]
@@ -34,6 +35,8 @@ var facing_right := true
 var affection := 0
 var shells := 0
 var quest_step := 0
+var collected_shells: Array[String] = []
+var quest_label: Label
 var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
 
@@ -142,10 +145,18 @@ func _build_ui() -> void:
     add_child(top)
     area_label = Label.new()
     area_label.position = Vector2(44, 23)
-    area_label.size = Vector2(650, 48)
+    area_label.size = Vector2(430, 48)
     area_label.add_theme_font_size_override("font_size", 29)
     area_label.add_theme_color_override("font_color", Color.WHITE)
     add_child(area_label)
+    quest_label = Label.new()
+    quest_label.position = Vector2(470, 29)
+    quest_label.size = Vector2(390, 38)
+    quest_label.add_theme_font_size_override("font_size", 18)
+    quest_label.add_theme_color_override("font_color", Color("#fff2d8"))
+    quest_label.text = "任务：收集海边贝壳（0/3）"
+    add_child(quest_label)
+
     var status := Label.new()
     status.name = "StatusLabel"
     status.position = Vector2(900, 27)
@@ -273,9 +284,13 @@ func _refresh_world() -> void:
         tuft.add_point(Vector2(x + 2, y - rng.randf_range(7.0, 14.0)))
         world_layer.add_child(tuft)
 
-    for i in range(4):
+    for shell_index in range(SHELL_POSITIONS[current_area].size()):
+        var shell_id := "%d_%d" % [current_area, shell_index]
+        if collected_shells.has(shell_id):
+            continue
         var shell := Polygon2D.new()
-        shell.position = Vector2(180 + i * 270, FLOOR_Y - 14)
+        shell.name = "Shell_" + shell_id
+        shell.position = SHELL_POSITIONS[current_area][shell_index]
         shell.polygon = PackedVector2Array([Vector2(-10,0),Vector2(-8,-10),Vector2(-2,-17),Vector2(5,-13),Vector2(11,0)])
         shell.color = Color("#f6d7bd")
         world_layer.add_child(shell)
@@ -297,7 +312,13 @@ func _update_interaction_ui() -> void:
     var nearby := _distance_to_npc() <= INTERACTION_DISTANCE
     talk_button.visible = nearby
     hint_label.text = "靠近莉奈才能交谈" if not nearby else "莉奈正在等你"
-    action_button.visible = current_area == 2 or current_area == 0
+    action_button.visible = _nearest_shell_id() != ""
+    if quest_step == 0:
+        quest_label.text = "任务：收集海边贝壳（%d/3）" % mini(shells, 3)
+    elif quest_step == 1:
+        quest_label.text = "任务：把贝壳交给莉奈"
+    else:
+        quest_label.text = "任务完成：海风与约定  ✓"
     var status = get_node_or_null("StatusLabel")
     if status:
         status.text = "♡ %d     贝壳 %d" % [affection, shells]
@@ -306,6 +327,19 @@ func _talk_to_npc() -> void:
     if _distance_to_npc() > INTERACTION_DISTANCE:
         dialogue_label.text = "再靠近一点，莉奈才能听见你说话。"
         return
+    if quest_step == 1:
+        dialogue_label.text = "莉奈：这些贝壳……是你特意为我收集的吗？我会好好珍藏。\n莉奈：那么，今天傍晚可以陪我去海边吗？"
+        quest_step = 2
+        affection += 5
+        _update_interaction_ui()
+        _save_progress()
+        return
+    if quest_step == 2 and affection >= 8:
+        dialogue_label.text = "莉奈：和你一起看过的风景，我都记得。下次也要一起出来玩哦。"
+        affection += 1
+        _update_interaction_ui()
+        _save_progress()
+        return
     var lines: Array = DIALOGUE[current_area]
     dialogue_label.text = lines[dialogue_index % lines.size()]
     dialogue_index += 1
@@ -313,12 +347,34 @@ func _talk_to_npc() -> void:
     _update_interaction_ui()
     _save_progress()
 
+func _nearest_shell_id() -> String:
+    var best_id := ""
+    var best_distance := 80.0
+    for shell_index in range(SHELL_POSITIONS[current_area].size()):
+        var shell_id := "%d_%d" % [current_area, shell_index]
+        if collected_shells.has(shell_id):
+            continue
+        var distance := absf(player_position.x - SHELL_POSITIONS[current_area][shell_index].x)
+        if distance < best_distance:
+            best_distance = distance
+            best_id = shell_id
+    return best_id
+
 func _collect_shell() -> void:
-    if current_area != 2 and current_area != 0:
-        dialogue_label.text = "这里没有贝壳。去村口或海边看看吧。"
+    var shell_id := _nearest_shell_id()
+    if shell_id.is_empty():
+        dialogue_label.text = "再靠近一点，才能拾起地上的贝壳。"
         return
+    collected_shells.append(shell_id)
     shells += 1
-    dialogue_label.text = "你捡起了一枚漂亮的贝壳。莉奈一定会喜欢。"
+    var shell_node := world_layer.get_node_or_null("Shell_" + shell_id)
+    if shell_node:
+        shell_node.queue_free()
+    if quest_step == 0 and shells >= 3:
+        quest_step = 1
+        dialogue_label.text = "你收集到了足够的贝壳。去找莉奈，把它们送给她吧！"
+    else:
+        dialogue_label.text = "你捡起了一枚漂亮的贝壳。\n（收集进度：%d/3）" % mini(shells, 3)
     _update_interaction_ui()
     _save_progress()
 
@@ -357,6 +413,8 @@ func _save_progress() -> void:
     cfg.set_value("game","affection",affection)
     cfg.set_value("game","shells",shells)
     cfg.set_value("game","dialogue_index",dialogue_index)
+    cfg.set_value("game","quest_step",quest_step)
+    cfg.set_value("game","collected_shells",collected_shells)
     cfg.save("user://summer_village_save.cfg")
     dialogue_label.text += "\n（进度已保存）"
 
@@ -368,6 +426,10 @@ func _load_progress() -> void:
         affection = int(cfg.get_value("game","affection",0))
         shells = int(cfg.get_value("game","shells",0))
         dialogue_index = int(cfg.get_value("game","dialogue_index",0))
+        quest_step = int(cfg.get_value("game","quest_step",0))
+        collected_shells.clear()
+        for shell_id in cfg.get_value("game","collected_shells",[]):
+            collected_shells.append(str(shell_id))
         _refresh_world()
         _update_interaction_ui()
         dialogue_label.text = "欢迎回来！上次的冒险进度已经恢复。"
