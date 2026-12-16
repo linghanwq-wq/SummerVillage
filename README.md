@@ -21,3 +21,9 @@
 - Talk interaction is distance-gated; dialogue increases affection.
 - Collectible shells, area transitions, and local save/load are included.
 - Character visuals in this milestone are procedural placeholders; replace with licensed animated sprite sheets in the art pass.
+
+
+## Art pass 01
+- Added three original vector-painted 1280x720 backgrounds for the village, forest and seaside routes.
+- Added a high-resolution character atlas and replaced the old primitive character drawing with animated sprite-atlas playback.
+- The current art pass is an in-progress foundation; final hand-painted character illustrations, unique NPC designs, richer animation frames, music and voice assets are still planned.
