@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0cf"/><stop offset="1" stop-color="#eeb79f"/></linearGradient>
+ <linearGradient id="hair" x2="1" y2="1"><stop stop-color="#80566a"/><stop offset=".45" stop-color="#563747"/><stop offset="1" stop-color="#342632"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#f5c6d7"/><stop offset="1" stop-color="#d981a7"/></linearGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#f5c6d7"/><stop offset="1" stop-color="#d981a7"/></linearGradient>
+ <linearGradient id="white" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#e5e7ef"/></linearGradient>
+ <linearGradient id="eye" x2="0" y2="1"><stop stop-color="#9e83bd"/><stop offset=".55" stop-color="#604b83"/><stop offset="1" stop-color="#302942"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g id="girl">
+ <ellipse cx="128" cy="470" rx="62" ry="13" fill="#1c2835" opacity=".17" filter="url(#shadow)"/>
+ <!-- legs -->
+ <path d="M99 365Q91 404 91 447L85 467Q86 480 104 479L119 466L127 386Z" fill="url(#skin)" stroke="#d99d8b" stroke-width="2"/>
+ <path d="M153 365Q165 410 160 449L166 466Q164 481 146 479L132 465L126 385Z" fill="url(#skin)" stroke="#d99d8b" stroke-width="2"/>
+ <!-- socks -->
+ <path d="M87 438L113 438L112 466L86 469Z" fill="#fffaf4"/><path d="M145 438L168 438L169 469L145 466Z" fill="#fffaf4"/>
+ <path d="M80 466Q98 457 117 469Q119 487 101 491H72Q67 481 80 466Z" fill="#805c5a"/>
+ <path d="M139 469Q157 457 174 466Q188 480 176 491H146Q133 486 139 469Z" fill="#805c5a"/>
+ <path d="M75 480Q96 485 114 479M146 479Q163 485 181 479" fill="none" stroke="#f7d9ce" stroke-width="3"/>
+ <!-- skirt -->
+ <path d="M89 260Q128 247 167 260L188 373Q128 396 68 373Z" fill="url(#blue)" stroke="#b56f92" stroke-width="3"/>
+ <path d="M81 351Q128 365 176 351L188 373Q128 396 68 373Z" fill="#fff4f0" opacity=".72"/>
+ <path d="M102 267L94 370M128 264V383M153 267L163 370" stroke="#fff" stroke-width="3" opacity=".45"/>
+ <!-- torso -->
+ <path d="M97 177Q128 166 159 177L169 278Q128 295 87 278Z" fill="url(#blue)" stroke="#b56f92" stroke-width="3"/>
+ <path d="M99 181Q128 194 157 181L151 221Q128 235 105 221Z" fill="url(#white)"/>
+ <path d="M116 187L128 209L140 187" fill="#fff" stroke="#d8dce6" stroke-width="2"/>
+ <path d="M128 210L121 223L128 237L135 223Z" fill="#d78ba7"/>
+ <path d="M91 194Q78 200 74 240L81 273Q87 281 95 271L105 220Z" fill="url(#skin)" stroke="#d99d8b" stroke-width="2"/>
+ <path d="M165 194Q178 200 182 240L175 273Q169 281 161 271L151 220Z" fill="url(#skin)" stroke="#d99d8b" stroke-width="2"/>
+ <path d="M75 268Q85 276 95 266M161 266Q171 276 181 268" fill="none" stroke="#e9ad9c" stroke-width="3"/>
+ <!-- neck -->
+ <path d="M114 149H142V187Q128 199 114 187Z" fill="url(#skin)"/>
+ <!-- hair back -->
+ <path d="M77 94Q70 34 128 28Q190 31 183 102L191 224Q178 250 160 220L157 142H98L94 224Q75 249 63 220Z" fill="url(#hair)" stroke="#382733" stroke-width="3"/>
+ <!-- face -->
+ <path d="M88 91Q91 49 128 49Q166 49 169 93L161 143Q151 171 128 174Q105 171 95 143Z" fill="url(#skin)" stroke="#d69e8e" stroke-width="2"/>
+ <!-- fringe -->
+ <path d="M83 100Q77 48 116 39Q153 23 179 68L173 111Q158 90 151 73Q137 100 115 102Q101 104 91 119Z" fill="url(#hair)" stroke="#382733" stroke-width="3"/>
+ <path d="M95 75Q105 52 127 49M130 48Q155 47 166 71" fill="none" stroke="#b58b9b" stroke-width="4" opacity=".45"/>
+ <!-- ears -->
+ <ellipse cx="87" cy="116" rx="9" ry="15" fill="url(#skin)"/><ellipse cx="169" cy="116" rx="9" ry="15" fill="url(#skin)"/>
+ <!-- eyes -->
+ <path d="M99 116Q111 104 121 116Q112 133 101 124Z" fill="#fff"/><path d="M136 116Q147 104 158 116Q151 133 139 124Z" fill="#fff"/>
+ <ellipse cx="111" cy="119" rx="6" ry="9" fill="url(#eye)"/><ellipse cx="148" cy="119" rx="6" ry="9" fill="url(#eye)"/>
+ <circle cx="113" cy="115" r="2.7" fill="#fff"/><circle cx="150" cy="115" r="2.7" fill="#fff"/>
+ <path d="M98 111Q110 101 122 111M135 111Q148 101 160 111" fill="none" stroke="#563747" stroke-width="4" stroke-linecap="round"/>
+ <path d="M119 143Q128 150 137 143" fill="none" stroke="#b66d7b" stroke-width="2.5" stroke-linecap="round"/>
+ <ellipse cx="99" cy="137" rx="10" ry="5" fill="#ef9c9c" opacity=".28"/><ellipse cx="157" cy="137" rx="10" ry="5" fill="#ef9c9c" opacity=".28"/>
+ <!-- hair side locks -->
+ <path d="M83 91Q66 127 79 179Q84 202 97 210L92 148Q103 117 98 94Z" fill="url(#hair)"/>
+ <path d="M173 91Q190 127 177 179Q172 202 159 210L164 148Q153 117 158 94Z" fill="url(#hair)"/>
+ <!-- ribbon -->
+ <path d="M93 65Q67 43 55 58L76 84L56 99Q81 102 100 83Z" fill="#b9def2" stroke="#6c91b4" stroke-width="2"/>
+ <circle cx="94" cy="79" r="7" fill="#e9f4fb"/>
+ <path d="M101 80L118 71L113 91Z" fill="#b9def2"/>
+</g>
+<g transform="translate(0 0)"><use href="#girl" x="0" y="0" transform="translate(0 0)"/></g><g transform="translate(256 0)"><use href="#girl" x="0" y="0" transform="translate(3 -3)"/></g><g transform="translate(512 0)"><use href="#girl" x="0" y="0" transform="translate(0 0)"/></g><g transform="translate(768 0)"><use href="#girl" x="0" y="0" transform="translate(-3 2)"/></g>
+<g transform="translate(0 512)"><use href="#girl" x="0" y="0" transform="translate(0 0)"/></g><g transform="translate(256 512)"><use href="#girl" x="0" y="0" transform="translate(3 -3)"/></g><g transform="translate(512 512)"><use href="#girl" x="0" y="0" transform="translate(0 0)"/></g><g transform="translate(768 512)"><use href="#girl" x="0" y="0" transform="translate(-3 2)"/></g>
+</svg>
