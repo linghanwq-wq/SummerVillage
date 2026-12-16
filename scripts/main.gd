@@ -380,6 +380,7 @@ func _talk_to_npc() -> void:
     if _distance_to_npc() > INTERACTION_DISTANCE:
         dialogue_label.text = "再靠近一点，莉奈才能听见你说话。"
         return
+    portrait_rect.texture = load("res://art/characters/rina_portrait_happy.svg")
     if quest_step == 1:
         dialogue_label.text = "莉奈：这些贝壳……是你特意为我收集的吗？我会好好珍藏。\n莉奈：那么，今天傍晚可以陪我去海边吗？"
         quest_step = 2
@@ -405,6 +406,7 @@ func _start_evening_date() -> void:
         dialogue_label.text = "先完成和莉奈的约定，再一起去看日落吧。"
         return
     is_evening = true
+    portrait_rect.texture = load("res://art/characters/rina_portrait_shy.svg")
     affection += 3
     _refresh_world()
     _update_interaction_ui()
