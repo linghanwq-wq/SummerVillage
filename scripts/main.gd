@@ -48,12 +48,17 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
+            if talk_button.visible and talk_button.get_global_rect().has_point(event.position):
+                return
             active_touch_sides[event.index] = event.position.x >= get_viewport_rect().size.x * 0.5
         else:
             active_touch_sides.erase(event.index)
     elif event is InputEventScreenDrag:
         if active_touch_sides.has(event.index):
-            active_touch_sides[event.index] = event.position.x >= get_viewport_rect().size.x * 0.5
+            if talk_button.visible and talk_button.get_global_rect().has_point(event.position):
+                active_touch_sides.erase(event.index)
+            else:
+                active_touch_sides[event.index] = event.position.x >= get_viewport_rect().size.x * 0.5
 
 func _process(delta: float) -> void:
     if transition_lock:
