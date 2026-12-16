@@ -20,8 +20,8 @@ var current_area := 0
 var dialogue_index := 0
 var active_touches: Dictionary = {}
 var world_layer: Control
-var player_art: Node2D
-var npc_art: Node2D
+var player_art: AnimatedSprite2D
+var npc_art: AnimatedSprite2D
 var area_label: Label
 var dialogue_label: Label
 var hint_label: Label
