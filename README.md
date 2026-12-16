@@ -13,3 +13,11 @@
 上传项目文件到 GitHub 仓库后，进入 Actions，运行 Build Android APK 工作流。成功后从 Artifacts 下载 APK。
 
 这是开发原型，不是完整成品。正式角色、美术、音频、服装系统、好感度、剧情和存档会在后续版本逐步加入。
+
+
+## Gameplay foundation update
+- Three connected side-view areas: village, forest path, and seaside boardwalk.
+- Hold the left or right half of the screen to walk; keyboard A/D is available in desktop testing.
+- Talk interaction is distance-gated; dialogue increases affection.
+- Collectible shells, area transitions, and local save/load are included.
+- Character visuals in this milestone are procedural placeholders; replace with licensed animated sprite sheets in the art pass.
