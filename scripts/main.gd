@@ -124,8 +124,9 @@ func _process(delta: float) -> void:
         player_position.x = clampf(player_position.x + direction * PLAYER_SPEED * delta, 0, WORLD_WIDTH)
         _update_player_visual()
     if is_instance_valid(player_art):
-        player_art.walking = not is_zero_approx(direction)
-        player_art.look_right = facing_right
+        var next_animation := "walk" if not is_zero_approx(direction) else "idle"
+        if player_art.animation != next_animation:
+            player_art.play(next_animation)
     _check_area_edge()
     _update_interaction_ui()
 
@@ -217,87 +218,71 @@ func _is_touch_over_ui(point: Vector2) -> bool:
             return true
     return false
 
+func _make_character_sprite(x: float, atlas_row: int) -> AnimatedSprite2D:
+    var atlas_texture: Texture2D = load("res://art/characters/girls_sheet.svg")
+    var sprite_frames := SpriteFrames.new()
+    sprite_frames.add_animation("idle")
+    sprite_frames.set_animation_speed("idle", 4.0)
+    sprite_frames.add_animation("walk")
+    sprite_frames.set_animation_speed("walk", 8.0)
+    sprite_frames.set_animation_loop("walk", true)
+    for frame_index in range(4):
+        var frame := AtlasTexture.new()
+        frame.atlas = atlas_texture
+        frame.region = Rect2(frame_index * 256, atlas_row * 512, 256, 512)
+        sprite_frames.add_frame("walk", frame)
+        if frame_index == 0:
+            sprite_frames.add_frame("idle", frame)
+    var sprite := AnimatedSprite2D.new()
+    sprite.sprite_frames = sprite_frames
+    sprite.animation = "idle"
+    sprite.position = Vector2(x, FLOOR_Y - 256.0 * 0.52)
+    sprite.scale = Vector2(0.52, 0.52)
+    sprite.play("idle")
+    world_layer.add_child(sprite)
+    return sprite
+
 func _refresh_world() -> void:
     area_label.text = "☀  " + AREA_NAMES[current_area]
     for child in world_layer.get_children():
         child.queue_free()
-    var sky := ColorRect.new()
-    sky.size = Vector2(WORLD_WIDTH, FLOOR_Y)
-    sky.color = AREA_COLORS[current_area]
-    world_layer.add_child(sky)
-    # sun and distant clouds
-    var sun := ColorRect.new()
-    sun.position = Vector2(1030, 95)
-    sun.size = Vector2(82,82)
-    sun.color = Color("#ffe9a8")
-    world_layer.add_child(sun)
-    for i in range(5):
-        var cloud := Polygon2D.new()
-        var x := 80.0 + i * 270.0
-        cloud.polygon = PackedVector2Array([Vector2(x,145),Vector2(x+35,125),Vector2(x+75,132),Vector2(x+105,116),Vector2(x+145,140),Vector2(x+130,157),Vector2(x+30,160)])
-        cloud.color = Color(1,1,1,0.55)
-        world_layer.add_child(cloud)
-    # distant rolling hills
-    var hills := Polygon2D.new()
-    hills.polygon = PackedVector2Array([Vector2(0,420),Vector2(150,300),Vector2(330,395),Vector2(530,280),Vector2(760,395),Vector2(1000,285),Vector2(1280,390),Vector2(1280,FLOOR_Y),Vector2(0,FLOOR_Y)])
-    hills.color = [Color("#82aa8b"),Color("#71947d"),Color("#719eaa")][current_area]
-    world_layer.add_child(hills)
-    # layered trees, trunks, foliage
-    for i in range(10):
-        var x := float(i)*145.0+25
-        var trunk := ColorRect.new()
-        trunk.position = Vector2(x+28,340)
-        trunk.size = Vector2(18,200)
-        trunk.color = Color("#795b45")
-        world_layer.add_child(trunk)
-        var crown := Polygon2D.new()
-        crown.polygon = PackedVector2Array([Vector2(x+35,205),Vector2(x-10,330),Vector2(x+5,360),Vector2(x+72,360),Vector2(x+88,320)])
-        crown.color = [Color("#4f825e"),Color("#47775b"),Color("#5d9290")][current_area]
-        world_layer.add_child(crown)
-    var ground := ColorRect.new()
-    ground.position = Vector2(0,FLOOR_Y)
-    ground.size = Vector2(WORLD_WIDTH,WORLD_HEIGHT-FLOOR_Y)
-    ground.color = [Color("#6f9e68"),Color("#64866a"),Color("#c5b18a")][current_area]
-    world_layer.add_child(ground)
-    # path and flowers
-    var path := Polygon2D.new()
-    path.polygon = PackedVector2Array([Vector2(0,575),Vector2(1280,575),Vector2(1280,660),Vector2(0,660)])
-    path.color = [Color("#a6a078"),Color("#9a9b78"),Color("#dfc89d")][current_area]
-    world_layer.add_child(path)
-    for i in range(30):
-        var flower := Polygon2D.new()
-        var x := 20.0 + i*43.0
-        flower.polygon = PackedVector2Array([Vector2(x,500),Vector2(x+4,489),Vector2(x+8,500),Vector2(x+4,508)])
-        flower.color = Color("#fff0dc") if i%2==0 else Color("#f3a8ba")
-        world_layer.add_child(flower)
-    # beach details
-    if current_area == 2:
-        for i in range(6):
-            var wave := ColorRect.new()
-            wave.position = Vector2(i*220,455+i%2*18)
-            wave.size = Vector2(150,5)
-            wave.color = Color(1,1,1,0.65)
-            world_layer.add_child(wave)
-    # shells to collect
+    var background_paths := [
+        "res://art/backgrounds/village.svg",
+        "res://art/backgrounds/forest.svg",
+        "res://art/backgrounds/beach.svg"
+    ]
+    var background := TextureRect.new()
+    background.texture = load(background_paths[current_area])
+    background.position = Vector2.ZERO
+    background.size = Vector2(WORLD_WIDTH, WORLD_HEIGHT)
+    background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    background.stretch_mode = TextureRect.STRETCH_SCALE
+    background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    world_layer.add_child(background)
+
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 8200 + current_area
+    for i in range(54):
+        var x := rng.randf_range(12.0, WORLD_WIDTH - 12.0)
+        var y := rng.randf_range(500.0, 548.0)
+        var tuft := Line2D.new()
+        tuft.width = 2.0
+        tuft.default_color = [Color("#477c50"), Color("#3e694b"), Color("#a78b55")][current_area]
+        tuft.add_point(Vector2(x, y))
+        tuft.add_point(Vector2(x - 4, y - rng.randf_range(5.0, 11.0)))
+        tuft.add_point(Vector2(x + 2, y - rng.randf_range(7.0, 14.0)))
+        world_layer.add_child(tuft)
+
     for i in range(4):
         var shell := Polygon2D.new()
-        shell.position = Vector2(180+i*270, FLOOR_Y-15)
-        shell.polygon = PackedVector2Array([Vector2(-10,0),Vector2(-6,-12),Vector2(0,-17),Vector2(7,-11),Vector2(11,0)])
+        shell.position = Vector2(180 + i * 270, FLOOR_Y - 14)
+        shell.polygon = PackedVector2Array([Vector2(-10,0),Vector2(-8,-10),Vector2(-2,-17),Vector2(5,-13),Vector2(11,0)])
         shell.color = Color("#f6d7bd")
         world_layer.add_child(shell)
 
-    npc_art = GirlArt.new()
-    npc_art.position = NPC_POSITIONS[current_area]
-    npc_art.hair_color = Color("#583b4b")
-    npc_art.dress_color = Color("#e9a9c4")
-    world_layer.add_child(npc_art)
-    player_art = GirlArt.new()
-    player_art.position = player_position
-    player_art.hair_color = Color("#4a3040")
-    player_art.dress_color = Color("#83b9e8")
-    world_layer.add_child(player_art)
+    npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1)
+    player_art = _make_character_sprite(player_position.x, 0)
     _update_player_visual()
-
 func _update_player_visual() -> void:
     if is_instance_valid(player_art):
         player_art.position = player_position
