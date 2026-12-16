@@ -39,6 +39,8 @@ var collected_shells: Array[String] = []
 var quest_label: Label
 var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
+var ambient_player: AudioStreamPlayer
+var sfx_player: AudioStreamPlayer
 
 class GirlArt extends Node2D:
     var is_player := false
@@ -92,10 +94,30 @@ class GirlArt extends Node2D:
 
 func _ready() -> void:
     _build_ui()
+    _setup_audio()
     _refresh_world()
     _update_interaction_ui()
     _load_progress()
 
+func _setup_audio() -> void:
+    ambient_player = AudioStreamPlayer.new()
+    ambient_player.name = "CoastalAmbience"
+    var ambience := load("res://art/audio/coastal_ambience.wav") as AudioStreamWAV
+    if ambience:
+        ambience.loop_mode = AudioStreamWAV.LOOP_FORWARD
+        ambient_player.stream = ambience
+        ambient_player.volume_db = -20.0
+        add_child(ambient_player)
+        ambient_player.play()
+    sfx_player = AudioStreamPlayer.new()
+    sfx_player.name = "InteractionSFX"
+    sfx_player.volume_db = -7.0
+    add_child(sfx_player)
+
+func _play_sfx(path: String) -> void:
+    if is_instance_valid(sfx_player):
+        sfx_player.stream = load(path)
+        sfx_player.play()
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
@@ -324,6 +346,7 @@ func _update_interaction_ui() -> void:
         status.text = "♡ %d     贝壳 %d" % [affection, shells]
 
 func _talk_to_npc() -> void:
+    _play_sfx("res://art/audio/ui_tap.wav")
     if _distance_to_npc() > INTERACTION_DISTANCE:
         dialogue_label.text = "再靠近一点，莉奈才能听见你说话。"
         return
@@ -366,6 +389,7 @@ func _collect_shell() -> void:
         dialogue_label.text = "再靠近一点，才能拾起地上的贝壳。"
         return
     collected_shells.append(shell_id)
+    _play_sfx("res://art/audio/shell_pickup.wav")
     shells += 1
     var shell_node := world_layer.get_node_or_null("Shell_" + shell_id)
     if shell_node:
@@ -394,6 +418,7 @@ func _check_area_edge() -> void:
     _transition_to_area(next_area,side)
 
 func _transition_to_area(next_area: int, entered_from: String) -> void:
+    _play_sfx("res://art/audio/ui_tap.wav")
     transition_lock = true
     current_area = next_area
     dialogue_index = 0
