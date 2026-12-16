@@ -48,6 +48,8 @@ var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
 var ambient_player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
+var player_outfit := 0
+var outfit_button: Button
 
 class GirlArt extends Node2D:
     var is_player := false
@@ -258,6 +260,14 @@ func _build_ui() -> void:
     choice_wait_button.pressed.connect(_choose_wait)
     add_child(choice_wait_button)
 
+    outfit_button = Button.new()
+    outfit_button.text = "更换服装"
+    outfit_button.position = Vector2(205, 475)
+    outfit_button.size = Vector2(170, 54)
+    outfit_button.add_theme_font_size_override("font_size", 19)
+    outfit_button.pressed.connect(_cycle_outfit)
+    add_child(outfit_button)
+
     action_button = Button.new()
     action_button.text = "拾取贝壳"
     action_button.position = Vector2(22, 475)
@@ -272,7 +282,7 @@ func _build_ui() -> void:
     save_button.size = Vector2(145, 42)
     save_button.pressed.connect(_save_progress)
     add_child(save_button)
-    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, date_button, choice_love_button, choice_wait_button, save_button, status]
+    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, date_button, choice_love_button, choice_wait_button, outfit_button, save_button, status]
 
 func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -358,7 +368,7 @@ func _refresh_world() -> void:
         world_layer.add_child(shell)
 
     npc_art = _make_character_sprite(NPC_POSITIONS[current_area].x, 1)
-    player_art = _make_character_sprite(player_position.x, 0)
+    player_art = _make_character_sprite(player_position.x, 0, player_outfit)
     _update_player_visual()
     if is_evening:
         var evening := ColorRect.new()
@@ -367,7 +377,7 @@ func _refresh_world() -> void:
         evening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         evening.mouse_filter = Control.MOUSE_FILTER_IGNORE
         world_layer.add_child(evening)
-func _update_player_visual() -> void:
+func _cycle_outfit() -> void:\n    player_outfit = (player_outfit + 1) % 4\n    if is_instance_valid(player_art):\n        player_art.queue_free()\n    player_art = _make_character_sprite(player_position.x, 0, player_outfit)\n    _update_player_visual()\n    var outfit_names := ["白衬衫·长裤", "浅蓝衬衫·短裤", "深色连帽外套", "海岛花衬衫"]\n    dialogue_label.text = "已换上：" + outfit_names[player_outfit]\n    _save_progress()\n\nfunc _update_player_visual() -> void:
     if is_instance_valid(player_art):
         player_art.position = Vector2(player_position.x, FLOOR_Y - 256.0 * 0.52)
         player_art.scale.x = 1.0 if facing_right else -1.0
@@ -512,7 +522,7 @@ func _transition_to_area(next_area: int, entered_from: String) -> void:
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
-    cfg.set_value("game","area",current_area)
+    cfg.set_value("game","player_outfit",player_outfit)\n    cfg.set_value("game","area",current_area)
     cfg.set_value("game","player_x",player_position.x)
     cfg.set_value("game","affection",affection)
     cfg.set_value("game","shells",shells)
@@ -527,7 +537,7 @@ func _save_progress() -> void:
 func _load_progress() -> void:
     var cfg := ConfigFile.new()
     if cfg.load("user://summer_village_save.cfg") == OK:
-        current_area = clampi(int(cfg.get_value("game","area",0)),0,AREA_NAMES.size()-1)
+        player_outfit = clampi(int(cfg.get_value("game","player_outfit",0)),0,3)\n        current_area = clampi(int(cfg.get_value("game","area",0)),0,AREA_NAMES.size()-1)
         player_position.x = clampf(float(cfg.get_value("game","player_x",270)),0,WORLD_WIDTH)
         affection = int(cfg.get_value("game","affection",0))
         shells = int(cfg.get_value("game","shells",0))
