@@ -39,6 +39,10 @@ var collected_shells: Array[String] = []
 var quest_label: Label
 var date_button: Button
 var is_evening := false
+var date_choice_pending := false
+var relationship_status := "朋友"
+var choice_love_button: Button
+var choice_wait_button: Button
 var portrait_rect: TextureRect
 var ui_blockers: Array[Control] = []
 var ambient_time := 0.0
@@ -239,6 +243,21 @@ func _build_ui() -> void:
     date_button.pressed.connect(_start_evening_date)
     add_child(date_button)
 
+    choice_love_button = Button.new()
+    choice_love_button.text = "我也喜欢你"
+    choice_love_button.position = Vector2(890, 598)
+    choice_love_button.size = Vector2(160, 60)
+    choice_love_button.add_theme_font_size_override("font_size", 19)
+    choice_love_button.pressed.connect(_choose_love)
+    add_child(choice_love_button)
+    choice_wait_button = Button.new()
+    choice_wait_button.text = "让我再想想"
+    choice_wait_button.position = Vector2(1055, 598)
+    choice_wait_button.size = Vector2(175, 60)
+    choice_wait_button.add_theme_font_size_override("font_size", 19)
+    choice_wait_button.pressed.connect(_choose_wait)
+    add_child(choice_wait_button)
+
     action_button = Button.new()
     action_button.text = "拾取贝壳"
     action_button.position = Vector2(22, 475)
@@ -253,7 +272,7 @@ func _build_ui() -> void:
     save_button.size = Vector2(145, 42)
     save_button.pressed.connect(_save_progress)
     add_child(save_button)
-    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, date_button, save_button, status]
+    ui_blockers = [top, area_label, panel, dialogue_label, hint_label, talk_button, action_button, date_button, choice_love_button, choice_wait_button, save_button, status]
 
 func _panel_style(color: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -361,10 +380,12 @@ func _update_interaction_ui() -> void:
         return
     var nearby := _distance_to_npc() <= INTERACTION_DISTANCE
     portrait_rect.visible = _distance_to_npc() <= INTERACTION_DISTANCE + 70.0
-    talk_button.visible = nearby
+    talk_button.visible = nearby and not date_choice_pending
+    choice_love_button.visible = date_choice_pending
+    choice_wait_button.visible = date_choice_pending
     hint_label.text = "靠近莉奈才能交谈" if not nearby else "莉奈正在等你"
     action_button.visible = _nearest_shell_id() != ""
-    date_button.visible = current_area == 2 and quest_step >= 2 and _distance_to_npc() <= INTERACTION_DISTANCE
+    date_button.visible = current_area == 2 and quest_step >= 2 and _distance_to_npc() <= INTERACTION_DISTANCE and not date_choice_pending
     if quest_step == 0:
         quest_label.text = "任务：收集海边贝壳（%d/3）" % mini(shells, 3)
     elif quest_step == 1:
@@ -406,6 +427,7 @@ func _start_evening_date() -> void:
         dialogue_label.text = "先完成和莉奈的约定，再一起去看日落吧。"
         return
     is_evening = true
+    date_choice_pending = true
     portrait_rect.texture = load("res://art/characters/rina_portrait_shy.svg")
     affection += 3
     _refresh_world()
