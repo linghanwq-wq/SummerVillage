@@ -301,8 +301,9 @@ func _is_touch_over_ui(point: Vector2) -> bool:
             return true
     return false
 
-func _make_character_sprite(x: float, atlas_row: int) -> AnimatedSprite2D:
-    var atlas_texture: Texture2D = load("res://art/characters/girls_sheet.svg")
+func _make_character_sprite(x: float, atlas_row: int, outfit_index: int = 0) -> AnimatedSprite2D:
+    var is_player := atlas_row == 0
+    var atlas_texture: Texture2D = load("res://art/characters/male_outfits.svg") if is_player else load("res://art/characters/girls_sheet.svg")
     var sprite_frames := SpriteFrames.new()
     sprite_frames.add_animation("idle")
     sprite_frames.set_animation_speed("idle", 4.0)
@@ -312,7 +313,8 @@ func _make_character_sprite(x: float, atlas_row: int) -> AnimatedSprite2D:
     for frame_index in range(4):
         var frame := AtlasTexture.new()
         frame.atlas = atlas_texture
-        frame.region = Rect2(frame_index * 256, atlas_row * 512, 256, 512)
+        var atlas_column := outfit_index if is_player else frame_index
+        frame.region = Rect2(atlas_column * 256, 0 if is_player else atlas_row * 512, 256, 512)
         sprite_frames.add_frame("walk", frame)
         if frame_index == 0:
             sprite_frames.add_frame("idle", frame)
@@ -377,7 +379,17 @@ func _refresh_world() -> void:
         evening.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         evening.mouse_filter = Control.MOUSE_FILTER_IGNORE
         world_layer.add_child(evening)
-func _cycle_outfit() -> void:\n    player_outfit = (player_outfit + 1) % 4\n    if is_instance_valid(player_art):\n        player_art.queue_free()\n    player_art = _make_character_sprite(player_position.x, 0, player_outfit)\n    _update_player_visual()\n    var outfit_names := ["白衬衫·长裤", "浅蓝衬衫·短裤", "深色连帽外套", "海岛花衬衫"]\n    dialogue_label.text = "已换上：" + outfit_names[player_outfit]\n    _save_progress()\n\nfunc _update_player_visual() -> void:
+func _cycle_outfit() -> void:
+    player_outfit = (player_outfit + 1) % 4
+    if is_instance_valid(player_art):
+        player_art.queue_free()
+    player_art = _make_character_sprite(player_position.x, 0, player_outfit)
+    _update_player_visual()
+    var outfit_names := ["白衬衫·长裤", "浅蓝衬衫·短裤", "深色连帽外套", "海岛花衬衫"]
+    dialogue_label.text = "已换上：" + outfit_names[player_outfit]
+    _save_progress()
+
+func _update_player_visual() -> void:
     if is_instance_valid(player_art):
         player_art.position = Vector2(player_position.x, FLOOR_Y - 256.0 * 0.52)
         player_art.scale.x = 1.0 if facing_right else -1.0
