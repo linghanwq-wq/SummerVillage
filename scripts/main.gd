@@ -454,13 +454,19 @@ func _start_evening_date() -> void:
     affection += 3
     _refresh_world()
     _update_interaction_ui()
-    dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "\n\n" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "\n\n" + "莉奈：我今年22岁，已经认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
+    dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "
+
+" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "
+
+" + "莉奈：我今年22岁，已经认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
     _save_progress()
 func _choose_love() -> void:
     date_choice_pending = false
     relationship_status = "恋人"
     affection += 5
-    dialogue_label.text = "你：我也喜欢你。" + "\n\n" + "莉奈露出安心的笑容，轻轻握住你的手。你们在晚霞下相拥，交换了一个温柔的吻。"
+    dialogue_label.text = "你：我也喜欢你。" + "
+
+" + "莉奈露出安心的笑容，轻轻握住你的手。你们在晚霞下相拥，交换了一个温柔的吻。"
     _update_interaction_ui()
     _save_progress()
 
@@ -468,7 +474,9 @@ func _choose_wait() -> void:
     date_choice_pending = false
     relationship_status = "慢慢靠近"
     affection += 1
-    dialogue_label.text = "你：我很珍惜现在的关系，想再多了解彼此一点。" + "\n\n" + "莉奈：好呀。我们不用着急，我愿意和你一起慢慢走下去。"
+    dialogue_label.text = "你：我很珍惜现在的关系，想再多了解彼此一点。" + "
+
+" + "莉奈：好呀。我们不用着急，我愿意和你一起慢慢走下去。"
     _update_interaction_ui()
     _save_progress()
 func _nearest_shell_id() -> String:
@@ -534,7 +542,8 @@ func _transition_to_area(next_area: int, entered_from: String) -> void:
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
-    cfg.set_value("game","player_outfit",player_outfit)\n    cfg.set_value("game","area",current_area)
+    cfg.set_value("game","player_outfit",player_outfit)
+    cfg.set_value("game","area",current_area)
     cfg.set_value("game","player_x",player_position.x)
     cfg.set_value("game","affection",affection)
     cfg.set_value("game","shells",shells)
@@ -549,7 +558,8 @@ func _save_progress() -> void:
 func _load_progress() -> void:
     var cfg := ConfigFile.new()
     if cfg.load("user://summer_village_save.cfg") == OK:
-        player_outfit = clampi(int(cfg.get_value("game","player_outfit",0)),0,3)\n        current_area = clampi(int(cfg.get_value("game","area",0)),0,AREA_NAMES.size()-1)
+        player_outfit = clampi(int(cfg.get_value("game","player_outfit",0)),0,3)
+        current_area = clampi(int(cfg.get_value("game","area",0)),0,AREA_NAMES.size()-1)
         player_position.x = clampf(float(cfg.get_value("game","player_x",270)),0,WORLD_WIDTH)
         affection = int(cfg.get_value("game","affection",0))
         shells = int(cfg.get_value("game","shells",0))
