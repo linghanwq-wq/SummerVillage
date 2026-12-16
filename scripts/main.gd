@@ -285,7 +285,7 @@ func _refresh_world() -> void:
     _update_player_visual()
 func _update_player_visual() -> void:
     if is_instance_valid(player_art):
-        player_art.position = player_position
+        player_art.position = Vector2(player_position.x, FLOOR_Y - 256.0 * 0.52)
         player_art.scale.x = 1.0 if facing_right else -1.0
 
 func _distance_to_npc() -> float:
