@@ -52,7 +52,7 @@ class GirlArt extends Node2D:
     func _draw() -> void:
         var bob := sin(phase) * (4.0 if walking else 1.8)
         # soft ground shadow
-        draw_ellipse(Vector2(0, -3), Vector2(33, 7), Color(0.12, 0.19, 0.16, 0.22))
+        draw_circle(Vector2(0, -3), 8, Color(0.12, 0.19, 0.16, 0.22))
         # legs and shoes
         draw_line(Vector2(-9, -44+bob), Vector2(-12+sin(phase)*3, -8), Color("#f2c5ad"), 11, true)
         draw_line(Vector2(9, -44+bob), Vector2(13-sin(phase)*3, -8), Color("#f2c5ad"), 11, true)
