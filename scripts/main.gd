@@ -394,7 +394,7 @@ func _update_interaction_ui() -> void:
         quest_label.text = "任务完成：海风与约定  ✓"
     var status = get_node_or_null("StatusLabel")
     if status:
-        status.text = "♡ %d     贝壳 %d" % [affection, shells]
+        status.text = "♡ %d  %s  贝壳 %d" % [affection, relationship_status, shells]
 
 func _talk_to_npc() -> void:
     _play_sfx("res://art/audio/ui_tap.wav")
@@ -433,6 +433,21 @@ func _start_evening_date() -> void:
     _refresh_world()
     _update_interaction_ui()
     dialogue_label.text = "莉奈：海风变凉了呢……谢谢你今天陪我走过这么多地方。" + "\n\n" + "她轻轻握住你的手。两人并肩坐在栈道边，看着夕阳慢慢沉入海面。" + "\n\n" + "莉奈：我已经成年，也认真想过自己的心意。我喜欢和你在一起。今天的约定，可以变成以后每一个夏天吗？"
+    _save_progress()
+func _choose_love() -> void:
+    date_choice_pending = false
+    relationship_status = "恋人"
+    affection += 5
+    dialogue_label.text = "你：我也喜欢你。" + "\n\n" + "莉奈露出安心的笑容，轻轻握住你的手。你们在晚霞下相拥，交换了一个温柔的吻。"
+    _update_interaction_ui()
+    _save_progress()
+
+func _choose_wait() -> void:
+    date_choice_pending = false
+    relationship_status = "慢慢靠近"
+    affection += 1
+    dialogue_label.text = "你：我很珍惜现在的关系，想再多了解彼此一点。" + "\n\n" + "莉奈：好呀。我们不用着急，我愿意和你一起慢慢走下去。"
+    _update_interaction_ui()
     _save_progress()
 func _nearest_shell_id() -> String:
     var best_id := ""
@@ -504,6 +519,7 @@ func _save_progress() -> void:
     cfg.set_value("game","dialogue_index",dialogue_index)
     cfg.set_value("game","quest_step",quest_step)
     cfg.set_value("game","is_evening",is_evening)
+    cfg.set_value("game","relationship_status",relationship_status)
     cfg.set_value("game","collected_shells",collected_shells)
     cfg.save("user://summer_village_save.cfg")
     dialogue_label.text += "\n（进度已保存）"
@@ -518,6 +534,7 @@ func _load_progress() -> void:
         dialogue_index = int(cfg.get_value("game","dialogue_index",0))
         quest_step = int(cfg.get_value("game","quest_step",0))
         is_evening = bool(cfg.get_value("game","is_evening",false))
+        relationship_status = str(cfg.get_value("game","relationship_status","朋友"))
         collected_shells.clear()
         for shell_id in cfg.get_value("game","collected_shells",[]):
             collected_shells.append(str(shell_id))
