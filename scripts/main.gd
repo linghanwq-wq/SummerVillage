@@ -385,7 +385,7 @@ func _update_interaction_ui() -> void:
     choice_wait_button.visible = date_choice_pending
     hint_label.text = "靠近莉奈才能交谈" if not nearby else "莉奈正在等你"
     action_button.visible = _nearest_shell_id() != ""
-    date_button.visible = current_area == 2 and quest_step >= 2 and _distance_to_npc() <= INTERACTION_DISTANCE and not date_choice_pending
+    date_button.visible = current_area == 2 and quest_step >= 2 and _distance_to_npc() <= INTERACTION_DISTANCE and not date_choice_pending and not is_evening
     if quest_step == 0:
         quest_label.text = "任务：收集海边贝壳（%d/3）" % mini(shells, 3)
     elif quest_step == 1:
